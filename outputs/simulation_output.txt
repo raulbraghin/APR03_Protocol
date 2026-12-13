@@ -1,0 +1,582 @@
+SIMULACAO APR03 - LEITURA, ESCRITA EM LOTE E NOVA LEITURA
+=========================================================
+
+Data da execucao: 2026-12-13 07:42:39
+
+Configuracao simulada:
+- Transporte: serial
+- Porta: COM3
+- Baud: 9600
+- Formato: 8N1
+- Escravo: 1
+- Endereco inicial: 0x0400
+- Quantidade na leitura: 10 registradores
+- Tipo: WORD 16 bits
+- Escrita em lote: 4 registradores consecutivos a partir de 0x0402
+- Verificacao de escrita: releitura apos o ACK (padrao)
+
+OBSERVACAO
+----------
+Esta simulacao nao usa hardware real. Um barramento RS-485 virtual
+responde aos frames do CLI real (read_write_registers.py e scan_ack.py).
+As correcoes da auditoria estao cobertas pelos testes de regressao.
+
+RESUMO DOS TESTES DE REGRESSAO: 17/17 PASS
+
+Testes de regressao:
+  [PASS] Enquadramento/escape: 1554 combinacoes com 0x50/0x5A/0x5B, falhas=0
+  [PASS] Resposta de outro escravo: rejeitada com ValueError
+  [PASS] Endereco errado: rejeitado com ValueError
+  [PASS] Ping com eco local: ping(1)=False (antes da correcao era True)
+  [PASS] Leitura com eco local: eco rejeitado com ValueError
+  [PASS] Escrita com eco local: write_register(...)=False
+  [PASS] ACK atrasado: releitura detectou valor antigo (0x0102 != 0x9999)
+  [PASS] Escrita com releitura: ACK + releitura 0x9999 confirmados
+  [PASS] Validacao de faixa: escravos 0/32/33/40/-1, endereco e valor fora de 0..0xFFFF rejeitados
+  [PASS] Timeout serial: TimeoutError em 0.2 s
+  [PASS] timeout=None: ValueError na construcao
+  [PASS] Lixo antes do frame: frame recuperado apos descartar ruido (0xBEEF)
+  [PASS] TCP deadline: abortou em 0.21 s (sem deadline ficaria indefinido)
+  [PASS] TCP reconexao: socket fechado apos falha; proxima chamada reconecta
+  [PASS] Delimitador cru no corpo: 0x5A sem escape rejeitado
+  [PASS] Driver que ignora timeout: abortou em 0.21 s com read bloqueante
+  [PASS] Scan com eco local: nenhum escravo falso detectado
+
+
+COMANDOS UTILIZADOS
+-------------------
+
+1. Leitura inicial de 10 registradores:
+
+   python read_write_registers.py --address 0x0400 --count 10
+
+2. Escrita em lote de 4 registradores (com releitura de verificacao):
+
+   python read_write_registers.py --operation write --address 0x0402 --values 500,600,700,800
+
+3. Nova leitura dos 10 registradores:
+
+   python read_write_registers.py --address 0x0400 --count 10
+
+Para retornar os dados em JSON, adicione --output json a cada comando.
+
+
+1. LEITURA INICIAL DE 10 REGISTRADORES - TABELA
+-----------------------------------------------
+
+Transporte: serial
+Serial: COM3 | 9600 bps | 8N1
+Escravos: 1
+Endereço inicial: 0x0400 | Operação: read | Quantidade: 10 | Repetições: 1
+Hora     | Rep | Escravo | Endereço | Operação | Decimal | Hex    | Status | Erro
+---------+-----+---------+----------+----------+---------+--------+--------+-----
+07:42:38 | 1   | 1       | 0x0400   | read     | 100     | 0x0064 | ok     |     
+07:42:38 | 1   | 1       | 0x0401   | read     | 101     | 0x0065 | ok     |     
+07:42:38 | 1   | 1       | 0x0402   | read     | 102     | 0x0066 | ok     |     
+07:42:38 | 1   | 1       | 0x0403   | read     | 103     | 0x0067 | ok     |     
+07:42:38 | 1   | 1       | 0x0404   | read     | 104     | 0x0068 | ok     |     
+07:42:38 | 1   | 1       | 0x0405   | read     | 105     | 0x0069 | ok     |     
+07:42:38 | 1   | 1       | 0x0406   | read     | 106     | 0x006A | ok     |     
+07:42:38 | 1   | 1       | 0x0407   | read     | 107     | 0x006B | ok     |     
+07:42:38 | 1   | 1       | 0x0408   | read     | 108     | 0x006C | ok     |     
+07:42:38 | 1   | 1       | 0x0409   | read     | 109     | 0x006D | ok     |     
+
+Codigo de saida: 0
+
+
+2. ESCRITA EM LOTE DE 4 REGISTRADORES - TABELA
+----------------------------------------------
+
+Transporte: serial
+Serial: COM3 | 9600 bps | 8N1
+Escravos: 1
+Endereço inicial: 0x0402 | Operação: write | Quantidade: 4 | Repetições: 1
+Hora     | Rep | Escravo | Endereço | Operação | Decimal | Hex    | Status | Erro
+---------+-----+---------+----------+----------+---------+--------+--------+-----
+07:42:38 | 1   | 1       | 0x0402   | write    | 500     | 0x01F4 | ok     |     
+07:42:38 | 1   | 1       | 0x0403   | write    | 600     | 0x0258 | ok     |     
+07:42:38 | 1   | 1       | 0x0404   | write    | 700     | 0x02BC | ok     |     
+07:42:38 | 1   | 1       | 0x0405   | write    | 800     | 0x0320 | ok     |     
+
+Codigo de saida: 0
+
+
+3. NOVA LEITURA DOS 10 REGISTRADORES - TABELA
+---------------------------------------------
+
+Transporte: serial
+Serial: COM3 | 9600 bps | 8N1
+Escravos: 1
+Endereço inicial: 0x0400 | Operação: read | Quantidade: 10 | Repetições: 1
+Hora     | Rep | Escravo | Endereço | Operação | Decimal | Hex    | Status | Erro
+---------+-----+---------+----------+----------+---------+--------+--------+-----
+07:42:38 | 1   | 1       | 0x0400   | read     | 100     | 0x0064 | ok     |     
+07:42:38 | 1   | 1       | 0x0401   | read     | 101     | 0x0065 | ok     |     
+07:42:38 | 1   | 1       | 0x0402   | read     | 500     | 0x01F4 | ok     |     
+07:42:38 | 1   | 1       | 0x0403   | read     | 600     | 0x0258 | ok     |     
+07:42:38 | 1   | 1       | 0x0404   | read     | 700     | 0x02BC | ok     |     
+07:42:38 | 1   | 1       | 0x0405   | read     | 800     | 0x0320 | ok     |     
+07:42:38 | 1   | 1       | 0x0406   | read     | 106     | 0x006A | ok     |     
+07:42:38 | 1   | 1       | 0x0407   | read     | 107     | 0x006B | ok     |     
+07:42:38 | 1   | 1       | 0x0408   | read     | 108     | 0x006C | ok     |     
+07:42:38 | 1   | 1       | 0x0409   | read     | 109     | 0x006D | ok     |     
+
+Codigo de saida: 0
+
+
+4. LEITURA INICIAL DE 10 REGISTRADORES - JSON
+---------------------------------------------
+
+{
+  "configuration": {
+    "transport": "serial",
+    "operation": "read",
+    "serial_port": "COM3",
+    "ip": null,
+    "tcp_port": null,
+    "baud_rate": 9600,
+    "serial_format": "8N1",
+    "slave_ids": [
+      1
+    ],
+    "start_address": 1024,
+    "start_address_hex": "0x0400",
+    "count": 10,
+    "repeat": 1,
+    "timeout": 1.0,
+    "register_type": "word16",
+    "values": null,
+    "verify": null
+  },
+  "results": [
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1024,
+      "address_hex": "0x0400",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 100,
+      "hex": "0x0064",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1025,
+      "address_hex": "0x0401",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 101,
+      "hex": "0x0065",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1026,
+      "address_hex": "0x0402",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 500,
+      "hex": "0x01F4",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1027,
+      "address_hex": "0x0403",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 600,
+      "hex": "0x0258",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1028,
+      "address_hex": "0x0404",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 700,
+      "hex": "0x02BC",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1029,
+      "address_hex": "0x0405",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 800,
+      "hex": "0x0320",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1030,
+      "address_hex": "0x0406",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 106,
+      "hex": "0x006A",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1031,
+      "address_hex": "0x0407",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 107,
+      "hex": "0x006B",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1032,
+      "address_hex": "0x0408",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 108,
+      "hex": "0x006C",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1033,
+      "address_hex": "0x0409",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 109,
+      "hex": "0x006D",
+      "status": "ok",
+      "error": null
+    }
+  ]
+}
+
+Codigo de saida: 0
+
+
+5. ESCRITA EM LOTE DE 4 REGISTRADORES - JSON
+--------------------------------------------
+
+{
+  "configuration": {
+    "transport": "serial",
+    "operation": "write",
+    "serial_port": "COM3",
+    "ip": null,
+    "tcp_port": null,
+    "baud_rate": 9600,
+    "serial_format": "8N1",
+    "slave_ids": [
+      1
+    ],
+    "start_address": 1026,
+    "start_address_hex": "0x0402",
+    "count": 4,
+    "repeat": 1,
+    "timeout": 1.0,
+    "register_type": "word16",
+    "values": [
+      500,
+      600,
+      700,
+      800
+    ],
+    "verify": true
+  },
+  "results": [
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1026,
+      "address_hex": "0x0402",
+      "register_type": "word16",
+      "operation": "write",
+      "value": 500,
+      "hex": "0x01F4",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1027,
+      "address_hex": "0x0403",
+      "register_type": "word16",
+      "operation": "write",
+      "value": 600,
+      "hex": "0x0258",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1028,
+      "address_hex": "0x0404",
+      "register_type": "word16",
+      "operation": "write",
+      "value": 700,
+      "hex": "0x02BC",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1029,
+      "address_hex": "0x0405",
+      "register_type": "word16",
+      "operation": "write",
+      "value": 800,
+      "hex": "0x0320",
+      "status": "ok",
+      "error": null
+    }
+  ]
+}
+
+Codigo de saida: 0
+
+
+6. NOVA LEITURA DOS 10 REGISTRADORES - JSON
+-------------------------------------------
+
+{
+  "configuration": {
+    "transport": "serial",
+    "operation": "read",
+    "serial_port": "COM3",
+    "ip": null,
+    "tcp_port": null,
+    "baud_rate": 9600,
+    "serial_format": "8N1",
+    "slave_ids": [
+      1
+    ],
+    "start_address": 1024,
+    "start_address_hex": "0x0400",
+    "count": 10,
+    "repeat": 1,
+    "timeout": 1.0,
+    "register_type": "word16",
+    "values": null,
+    "verify": null
+  },
+  "results": [
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1024,
+      "address_hex": "0x0400",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 100,
+      "hex": "0x0064",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1025,
+      "address_hex": "0x0401",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 101,
+      "hex": "0x0065",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1026,
+      "address_hex": "0x0402",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 500,
+      "hex": "0x01F4",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:38",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1027,
+      "address_hex": "0x0403",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 600,
+      "hex": "0x0258",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:39",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1028,
+      "address_hex": "0x0404",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 700,
+      "hex": "0x02BC",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:39",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1029,
+      "address_hex": "0x0405",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 800,
+      "hex": "0x0320",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:39",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1030,
+      "address_hex": "0x0406",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 106,
+      "hex": "0x006A",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:39",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1031,
+      "address_hex": "0x0407",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 107,
+      "hex": "0x006B",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:39",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1032,
+      "address_hex": "0x0408",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 108,
+      "hex": "0x006C",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:42:39",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1033,
+      "address_hex": "0x0409",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 109,
+      "hex": "0x006D",
+      "status": "ok",
+      "error": null
+    }
+  ]
+}
+
+Codigo de saida: 0
+
+
+7. VARREDURA (scan_ack.py) SEM ECO - ESCRAVOS 1 E 3 PRESENTES
+-------------------------------------------------------------
+
+Porta: COM3
+Taxas: 9600
+Formato serial: 8N1
+Escravos: 1, 2, 3, 4, 5
+Endereço de teste: 0x0400
+
+Testando 9600 bps...
+  Escravo 1: respondeu
+  Escravo 3: respondeu
+
+Resultado:
+  9600 bps - escravo 1
+  9600 bps - escravo 3
+
+Codigo de saida: 0
+
+
+8. VARREDURA COM ECO LOCAL - NENHUM ESCRAVO FALSO
+-------------------------------------------------
+
+Porta: COM3
+Taxas: 9600
+Formato serial: 8N1
+Escravos: 1, 2, 3
+Endereço de teste: 0x0400
+
+Testando 9600 bps...
+
+Resultado:
+Nenhum escravo respondeu.
+
+Codigo de saida: 1
+
+
+CONCLUSOES DA SIMULACAO
+-----------------------
+- A leitura rejeita resposta de outro escravo e de endereco diferente.
+- O ping usa PVAR e nao sofre mais falso positivo com eco local.
+- A escrita so e considerada ok se a releitura confirmar o valor.
+- Escravo, endereco e valor fora de faixa geram ValueError antes do envio.
+- O transporte TCP possui deadline global e reconecta apos falha.
+- O transporte serial usa write_timeout e valida timeout finito.
+- Lixo antes do delimitador 0x5A e descartado com seguranca.

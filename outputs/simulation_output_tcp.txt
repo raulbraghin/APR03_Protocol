@@ -1,0 +1,432 @@
+SIMULACAO APR03 - COMUNICACAO TCP COM CONVERSOR ETHERNET-SERIAL
+=================================================================
+
+Data da execucao: 2026-12-13 07:49:33
+
+Equipamento simulado: conversor Ethernet-Serial
+- IP: 192.168.10.10
+- Porta TCP: 1001
+- Protocolo encapsulado: APR03 (5A | payload | XOR | 5B)
+- Escravo: 1 | Endereco inicial: 0x0400 | WORD 16 bits
+- Verificacao de escrita: releitura apos o ACK (padrao)
+
+VERIFICACAO DE ALCANCE REAL
+---------------------------
+Tentativa de conexao TCP real em 192.168.10.10:1001:
+  NAO ALCANCAVEL: TimeoutError timed out (1.51 s)
+Como o IP nao esta acessivel neste ambiente, a simulacao usa um
+conversor Ethernet-Serial virtual no mesmo IP e porta. O caminho de
+codigo exercitado e o real da classe AtosAPR03TCP (connect, drain,
+sendall, deadline de recv e reconexao).
+
+OBSERVACAO
+----------
+Esta simulacao nao usa hardware real. Os testes abaixo comprovam que
+o transporte TCP tem deadline, nao trava, reconecta e valida escravo.
+
+RESUMO DOS TESTES TCP: 7/7 PASS
+
+Testes de regressao TCP:
+  [PASS] TCP escravo errado: resposta de outro escravo rejeitada
+  [PASS] TCP lixo antes do frame: frame recuperado apos ruido (0xBEEF)
+  [PASS] TCP deadline: abortou em 0.31 s (nao ficou pendurado)
+  [PASS] TCP silencioso: TimeoutError em 0.30 s
+  [PASS] TCP conexao encerrada: ConnectionError levantado
+  [PASS] TCP reconexao: 1a falhou, socket liberado, 2a leu 0x0777, conexoes=2
+  [PASS] TCP conexao recusada: ConnectionRefusedError levantado
+
+
+COMANDOS UTILIZADOS
+-------------------
+
+1. Leitura via TCP:
+
+   python read_write_registers.py --transport tcp --ip 192.168.10.10 --tcp-port 1001 --timeout 0.5 --address 0x0400 --count 10
+
+2. Escrita em lote via TCP (com releitura de verificacao):
+
+   python read_write_registers.py --transport tcp --ip 192.168.10.10 --tcp-port 1001 --timeout 0.5 --operation write --address 0x0402 --values 500,600,700,800
+
+3. Nova leitura via TCP:
+
+   python read_write_registers.py --transport tcp --ip 192.168.10.10 --tcp-port 1001 --timeout 0.5 --address 0x0400 --count 10
+
+Para JSON, adicione --output json. Exemplo real (com o conversor
+acessivel na rede):
+
+   python read_write_registers.py --transport tcp --ip 192.168.10.10 --tcp-port 1001 --address 0x0400 --count 10
+
+
+1. LEITURA VIA TCP - TABELA
+---------------------------
+
+Transporte: tcp
+TCP: 192.168.10.10:1001
+Escravos: 1
+Endereço inicial: 0x0400 | Operação: read | Quantidade: 10 | Repetições: 1
+Hora     | Rep | Escravo | Endereço | Operação | Decimal | Hex    | Status | Erro
+---------+-----+---------+----------+----------+---------+--------+--------+-----
+07:49:31 | 1   | 1       | 0x0400   | read     | 100     | 0x0064 | ok     |     
+07:49:31 | 1   | 1       | 0x0401   | read     | 101     | 0x0065 | ok     |     
+07:49:31 | 1   | 1       | 0x0402   | read     | 102     | 0x0066 | ok     |     
+07:49:31 | 1   | 1       | 0x0403   | read     | 103     | 0x0067 | ok     |     
+07:49:31 | 1   | 1       | 0x0404   | read     | 104     | 0x0068 | ok     |     
+07:49:31 | 1   | 1       | 0x0405   | read     | 105     | 0x0069 | ok     |     
+07:49:31 | 1   | 1       | 0x0406   | read     | 106     | 0x006A | ok     |     
+07:49:31 | 1   | 1       | 0x0407   | read     | 107     | 0x006B | ok     |     
+07:49:31 | 1   | 1       | 0x0408   | read     | 108     | 0x006C | ok     |     
+07:49:31 | 1   | 1       | 0x0409   | read     | 109     | 0x006D | ok     |     
+
+Codigo de saida: 0
+
+
+2. ESCRITA EM LOTE VIA TCP - TABELA
+-----------------------------------
+
+Transporte: tcp
+TCP: 192.168.10.10:1001
+Escravos: 1
+Endereço inicial: 0x0402 | Operação: write | Quantidade: 4 | Repetições: 1
+Hora     | Rep | Escravo | Endereço | Operação | Decimal | Hex    | Status | Erro
+---------+-----+---------+----------+----------+---------+--------+--------+-----
+07:49:31 | 1   | 1       | 0x0402   | write    | 500     | 0x01F4 | ok     |     
+07:49:31 | 1   | 1       | 0x0403   | write    | 600     | 0x0258 | ok     |     
+07:49:31 | 1   | 1       | 0x0404   | write    | 700     | 0x02BC | ok     |     
+07:49:31 | 1   | 1       | 0x0405   | write    | 800     | 0x0320 | ok     |     
+
+Codigo de saida: 0
+
+
+3. NOVA LEITURA VIA TCP - TABELA
+--------------------------------
+
+Transporte: tcp
+TCP: 192.168.10.10:1001
+Escravos: 1
+Endereço inicial: 0x0400 | Operação: read | Quantidade: 10 | Repetições: 1
+Hora     | Rep | Escravo | Endereço | Operação | Decimal | Hex    | Status | Erro
+---------+-----+---------+----------+----------+---------+--------+--------+-----
+07:49:31 | 1   | 1       | 0x0400   | read     | 100     | 0x0064 | ok     |     
+07:49:31 | 1   | 1       | 0x0401   | read     | 101     | 0x0065 | ok     |     
+07:49:31 | 1   | 1       | 0x0402   | read     | 500     | 0x01F4 | ok     |     
+07:49:31 | 1   | 1       | 0x0403   | read     | 600     | 0x0258 | ok     |     
+07:49:31 | 1   | 1       | 0x0404   | read     | 700     | 0x02BC | ok     |     
+07:49:31 | 1   | 1       | 0x0405   | read     | 800     | 0x0320 | ok     |     
+07:49:31 | 1   | 1       | 0x0406   | read     | 106     | 0x006A | ok     |     
+07:49:31 | 1   | 1       | 0x0407   | read     | 107     | 0x006B | ok     |     
+07:49:31 | 1   | 1       | 0x0408   | read     | 108     | 0x006C | ok     |     
+07:49:32 | 1   | 1       | 0x0409   | read     | 109     | 0x006D | ok     |     
+
+Codigo de saida: 0
+
+
+4. LEITURA VIA TCP - JSON
+-------------------------
+
+{
+  "configuration": {
+    "transport": "tcp",
+    "operation": "read",
+    "serial_port": null,
+    "ip": "192.168.10.10",
+    "tcp_port": 1001,
+    "baud_rate": null,
+    "serial_format": null,
+    "slave_ids": [
+      1
+    ],
+    "start_address": 1024,
+    "start_address_hex": "0x0400",
+    "count": 10,
+    "repeat": 1,
+    "timeout": 0.5,
+    "register_type": "word16",
+    "values": null,
+    "verify": null
+  },
+  "results": [
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1024,
+      "address_hex": "0x0400",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 100,
+      "hex": "0x0064",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1025,
+      "address_hex": "0x0401",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 101,
+      "hex": "0x0065",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1026,
+      "address_hex": "0x0402",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 500,
+      "hex": "0x01F4",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1027,
+      "address_hex": "0x0403",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 600,
+      "hex": "0x0258",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1028,
+      "address_hex": "0x0404",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 700,
+      "hex": "0x02BC",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1029,
+      "address_hex": "0x0405",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 800,
+      "hex": "0x0320",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1030,
+      "address_hex": "0x0406",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 106,
+      "hex": "0x006A",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1031,
+      "address_hex": "0x0407",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 107,
+      "hex": "0x006B",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1032,
+      "address_hex": "0x0408",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 108,
+      "hex": "0x006C",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1033,
+      "address_hex": "0x0409",
+      "register_type": "word16",
+      "operation": "read",
+      "value": 109,
+      "hex": "0x006D",
+      "status": "ok",
+      "error": null
+    }
+  ]
+}
+
+Codigo de saida: 0
+
+
+5. ESCRITA EM LOTE VIA TCP - JSON
+---------------------------------
+
+{
+  "configuration": {
+    "transport": "tcp",
+    "operation": "write",
+    "serial_port": null,
+    "ip": "192.168.10.10",
+    "tcp_port": 1001,
+    "baud_rate": null,
+    "serial_format": null,
+    "slave_ids": [
+      1
+    ],
+    "start_address": 1026,
+    "start_address_hex": "0x0402",
+    "count": 4,
+    "repeat": 1,
+    "timeout": 0.5,
+    "register_type": "word16",
+    "values": [
+      500,
+      600,
+      700,
+      800
+    ],
+    "verify": true
+  },
+  "results": [
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1026,
+      "address_hex": "0x0402",
+      "register_type": "word16",
+      "operation": "write",
+      "value": 500,
+      "hex": "0x01F4",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1027,
+      "address_hex": "0x0403",
+      "register_type": "word16",
+      "operation": "write",
+      "value": 600,
+      "hex": "0x0258",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1028,
+      "address_hex": "0x0404",
+      "register_type": "word16",
+      "operation": "write",
+      "value": 700,
+      "hex": "0x02BC",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "timestamp": "2026-12-13T07:49:32",
+      "repetition": 1,
+      "slave": 1,
+      "address": 1029,
+      "address_hex": "0x0405",
+      "register_type": "word16",
+      "operation": "write",
+      "value": 800,
+      "hex": "0x0320",
+      "status": "ok",
+      "error": null
+    }
+  ]
+}
+
+Codigo de saida: 0
+
+
+6. FALHA: CONVERSOR SILENCIOSO (TIMEOUT FINITO)
+-----------------------------------------------
+
+Transporte: tcp
+TCP: 192.168.10.10:1001
+Escravos: 1
+Endereço inicial: 0x0400 | Operação: read | Quantidade: 3 | Repetições: 1
+Hora     | Rep | Escravo | Endereço | Operação | Decimal | Hex | Status | Erro              
+---------+-----+---------+----------+----------+---------+-----+--------+-------------------
+07:49:32 | 1   | 1       | 0x0400   | read     |         |     | error  | Timeout: timed out
+07:49:32 | 1   | 1       | 0x0401   | read     |         |     | error  | Timeout: timed out
+07:49:33 | 1   | 1       | 0x0402   | read     |         |     | error  | Timeout: timed out
+
+Codigo de saida: 1
+
+
+7. FALHA: CONEXAO RECUSADA (SAIDA JSON)
+---------------------------------------
+
+{
+  "configuration": {
+    "transport": "tcp",
+    "error": "[Errno 111] Connection refused"
+  },
+  "results": []
+}
+
+Codigo de saida: 1
+
+
+8. FALHA: CONEXAO ENCERRADA PELO CONVERSOR
+------------------------------------------
+
+Transporte: tcp
+TCP: 192.168.10.10:1001
+Escravos: 1
+Endereço inicial: 0x0400 | Operação: read | Quantidade: 1 | Repetições: 1
+Hora     | Rep | Escravo | Endereço | Operação | Decimal | Hex | Status | Erro                                                           
+---------+-----+---------+----------+----------+---------+-----+--------+----------------------------------------------------------------
+07:49:33 | 1   | 1       | 0x0400   | read     |         |     | error  | Erro de conexão: Conexão fechada pelo conversor Ethernet-Serial
+
+Codigo de saida: 1
+
+
+CENARIO DE FALHA MEDIDO DIRETAMENTE
+-----------------------------------
+Conversor silencioso, 3 registradores, timeout 0.5 s por registro:
+  tempo total: 1.50 s (aproximadamente 3 x 0.5 s)
+
+Sem deadline/timeout o processo ficaria pendurado indefinidamente.
+
+CONCLUSOES DA SIMULACAO TCP
+---------------------------
+- A leitura via TCP rejeita resposta de outro escravo.
+- Lixo antes do delimitador 0x5A e descartado tambem no TCP.
+- Conversor lento que envia 1 byte por vez nao trava: deadline global.
+- Conversor silencioso gera TimeoutError apos o timeout configurado.
+- Conexao encerrada gera ConnectionError tratado.
+- Conexao recusada e reportada e o socket e liberado.
+- Apos falha, a proxima operacao reconecta automaticamente.
+- A escrita via TCP so e ok se a releitura confirmar o valor.
