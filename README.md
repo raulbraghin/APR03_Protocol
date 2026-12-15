@@ -28,7 +28,7 @@ Execute `python -m pip install pyserial`.
 
 Todo o código da biblioteca fica em `APR03.py`.
 
-O arquivo `test_scan.py` é um utilitário de varredura para descobrir a taxa
+O arquivo `scan_ack.py` é um utilitário de varredura para descobrir a taxa
 de transmissão e o endereço do escravo.
 
 O arquivo `read_registers.py` lê ou escreve registradores APR03 e permite
@@ -182,7 +182,7 @@ Exemplos de exceções:
 
 ## Varredura automática
 
-O arquivo `test_scan.py` testa todas as taxas configuradas no script e todos
+O arquivo `scan_ack.py` testa todas as taxas configuradas no script e todos
 os escravos de 0 a 31.
 
 Sem parâmetros, ele usa:
@@ -201,25 +201,25 @@ informe `--port`.
 Execute:
 
 ```bash
-python test_scan.py
+python scan_ack.py
 ```
 
 Também é possível escolher a porta, as taxas e os escravos:
 
 ```bash
-python test_scan.py --port COM5 --baudrates 9600,19200 --slaves 1-5
+python scan_ack.py --port COM5 --baudrates 9600,19200 --slaves 1-5
 ```
 
 Para usar outro formato serial, informe `--format`. O padrão é `8N1`:
 
 ```bash
-python test_scan.py --port COM5 --format 8N2
+python scan_ack.py --port COM5 --format 8N2
 ```
 
 Para acompanhar cada etapa da varredura, inclua `--verbose`:
 
 ```bash
-python test_scan.py --verbose
+python scan_ack.py --verbose
 ```
 
 O modo verbose mostra timestamp no formato `HH:mm:ss`, porta, taxa de
